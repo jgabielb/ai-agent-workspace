@@ -1,0 +1,40 @@
+{
+  "name": "ai-agent-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "tsx server/index.ts",
+    "dev": "tsx watch server/index.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "latest",
+    "@fastify/static": "latest",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@xyflow/react": "latest",
+    "ajv": "^8.20.0",
+    "bpmn-js": "^18.33.0",
+    "bpmn-moddle": "^10.3.1",
+    "decimal.js": "latest",
+    "fastify": "latest",
+    "lucide-react": "latest",
+    "mermaid": "^12.3.0",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vite": "latest"
+  }
+}

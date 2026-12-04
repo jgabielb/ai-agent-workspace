@@ -1,0 +1,22 @@
+# CEO-led GUI simulation walkthrough
+
+This walkthrough is for the local **simulation** route. Its model outputs, tool results, token counts and charges are synthetic. It is not a live-model or live-MCP adapter verification. The required GUI acceptance has not yet been completed by the automated tests.
+
+Use the latest built server. If an older workspace server is running, stop it normally and start the updated workspace with `Start-Workspace.ps1`. Existing local runs and reviews are persisted. Do not resolve an existing CEO review just to run this walkthrough.
+
+1. In **Organization**, select **Create CEO-led example**, then select its new `SaaS opportunity` project. This creates a separate simulated company with CEO, Research, Development and Marketing processes. In **Project flow**, enter a direction such as `Explore low-budget SaaS opportunities for a small team` and start the saved workflow.
+2. In **Runs**, submit the requested CEO direction when the first process waits for human input. Let the workflow reach the CEO review and leave that review waiting. Record its run ID so it can be checked later. Follow any other human review prompts shown by the workspace, but do not resolve the CEO review.
+3. In **Organization > Organizational memory**, select the new CEO-led company. If you approve it for this test, record a **decision** stating that the company should explore low-budget, low-workforce SaaS opportunities; give the source as your CEO test decision. Record a separate **assumption**: `$500/month is an unverified operating-budget assumption`, with a source such as `test planning estimate`. Enable **Share with descendant units** on both entries. A test assumption is not an approved budget.
+4. In **Connections > MCP servers**, add a local stdio server named `Synthetic lookup fixture`. Set its executable to the full path of your Node executable and its single argument to the full path of `tests/fixtures/mcp-discovery-server.mjs` in this checkout. Leave the credential field empty. Save it and choose **Discover tools**. Discovery starts this local fixture; the later simulated request does not call it. Copy the displayed full tool ID ending in `/lookup`.
+5. In **Connections > Skill catalog**, enter a unique skill ID, a name, version `1.0.0`, instructions such as `Inspect synthetic research evidence`, and the copied full tool ID in **Required tool IDs**. Import the skill. This registers instructions and a requirement; it does not grant tool access.
+6. In **Process**, open `Research opportunities` in the new project and select its agent task. Under **Task skills**, select the imported skill. Under **Simulated tool requests**, enter the following, replacing the example ID with the full discovered tool ID, then choose **Apply requests to draft**:
+
+   ```json
+   [{ "tool_id": "replace-with-server-id/lookup", "arguments": { "query": "lean SaaS opportunities" } }]
+   ```
+
+   Under **Agent team**, enable the team, select an eligible simulated worker, and set maximum workers to `1`, concurrency to `1`, shared call limit to `3`, and deadline to `600` seconds. Check **Effective policy** for permitted skills, tools, model route, and a dynamic-task allowance of at least one. Save the draft and publish it.
+7. Return to **Project flow**. Under **Memory for this workflow run**, select the decision and the assumption for Research, Development, Marketing, and CEO review. Start a **new** workflow run and submit the CEO direction for that run when requested. Resolve applicable validation prompts, but leave its CEO review waiting for the final decision.
+8. Open the second Research run in **Runs**. Confirm its captured context includes the decision and the `$500/month` assumption with their classifications; the team trace contains one worker and three used calls for planning, worker and synthesis; and **MCP tool requests** shows the selected tool as `simulated` with a placeholder result. Unsent cancelled invocations can also appear in the attempt history and are not used calls. Check the later process context and confirm the second flow reaches CEO review. Reopen the first CEO review and confirm it is still waiting.
+
+The walkthrough does not by itself verify restart recovery, stale-review rejection, permission revocation, missing-cost handling, child-brief refresh, or the harmless live adapter checks. Those require separate checks. Do not start a live-model test until the GUI simulation has passed and its result has been reviewed.
